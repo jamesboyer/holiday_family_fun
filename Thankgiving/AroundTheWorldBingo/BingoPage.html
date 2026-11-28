@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thanksgiving Around the World — Bingo!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
+    background: linear-gradient(160deg, #fdf3e0, #fde4c8, #ffd9b8);
+    min-height: 100vh;
+    padding: 16px;
+    color: #5a3a1a;
+  }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    color: #b35a1f;
+    text-shadow: 1px 1px 0 #fff;
+  }
+  .subtitle { font-size: 1rem; margin-top: 4px; }
+  .controls { text-align: center; margin: 10px 0 14px; }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 10px 20px;
+    margin: 0 6px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    background: #e8712f;
+    color: white;
+    box-shadow: 0 3px 0 #b34f16;
+    transition: transform .1s;
+  }
+  button:hover { transform: translateY(-2px); }
+  button:active { transform: translateY(1px); box-shadow: 0 1px 0 #b34f16; }
+  .status {
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: bold;
+    min-height: 1.6em;
+    margin-bottom: 10px;
+    color: #6d4aff;
+  }
+  .board {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .cell {
+    background: #fffaf0;
+    border: 3px solid #d9924a;
+    border-radius: 14px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 118px;
+    transition: background .15s, transform .1s;
+    position: relative;
+  }
+  .cell:hover { transform: scale(1.03); }
+  .cell.marked {
+    background: #c98b2e;
+    border-color: #a56b1b;
+  }
+  .cell.marked .flag, .cell.marked .icon, .cell.marked .name, .cell.marked .fact {
+    color: white;
+  }
+  .cell.winner {
+    animation: pulse 0.9s infinite alternate;
+    box-shadow: 0 0 14px #6d4aff;
+  }
+  @keyframes pulse {
+    from { background: #ffd54d; }
+    to { background: #ffb300; }
+  }
+  .cell.winner .flag, .cell.winner .icon, .cell.winner .name, .cell.winner .fact { color: #4a2b00; }
+  .stamp {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-size: 1.2rem;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .cell.marked .stamp { opacity: 1; }
+  .flag { font-size: 1.9rem; }
+  .icon { font-size: 1.3rem; margin: 2px 0; }
+  .name { font-size: .82rem; font-weight: bold; line-height: 1.15; }
+  .fact { font-size: .68rem; line-height: 1.25; margin-top: 3px; }
+  .free { background: #ffe9b3; border-color: #c98b2e; cursor: default; }
+  .free .big-icon { font-size: 2.4rem; }
+  .free .name { font-size: 1.1rem; }
+  .win-banner {
+    display: none;
+    max-width: 720px;
+    margin: 14px auto 0;
+    background: #6d4aff;
+    color: white;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    padding: 16px;
+    border-radius: 18px;
+    animation: pop .4s ease;
+  }
+  @keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.08);} 100% { transform: scale(1);} }
+  footer { text-align: center; font-size: .8rem; margin-top: 18px; opacity: .75; }
+  @media (max-width: 520px) {
+    .cell { min-height: 96px; }
+    .flag { font-size: 1.5rem; }
+    .fact { font-size: .58rem; }
+    .name { font-size: .7rem; }
+  }
+
+  /* ---------- PRINT: one page, no buttons ---------- */
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  @media print {
+    body {
+      background: none !important;
+      padding: 0;
+      min-height: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .controls, .status, .win-banner, .stamp { display: none !important; }
+    footer { margin-top: 4px; }
+    header { margin-bottom: 4px; }
+    h1 { font-size: 1.3rem; text-shadow: none; }
+    .subtitle { font-size: .85rem; margin-top: 2px; }
+    .board {
+      max-width: 100%;
+      gap: 5px;
+      page-break-inside: avoid;
+    }
+    .cell {
+      min-height: 0;
+      height: 42mm;
+      padding: 4px 2px;
+      border-width: 2px;
+      border-radius: 10px;
+      break-inside: avoid;
+    }
+    .flag { font-size: 1.5rem; }
+    .icon { font-size: 1.05rem; margin: 1px 0; }
+    .name { font-size: .74rem; }
+    .fact { font-size: .62rem; line-height: 1.2; margin-top: 2px; }
+    .free .big-icon { font-size: 1.9rem; }
+    .free .name { font-size: .95rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🦃 Thanksgiving Around the World Bingo</h1>
+  <div class="subtitle">Tap a square when you learn about that country! Five in a row wins 🏆</div>
+</header>
+
+<div class="controls">
+  <button id="resetBtn">🔄 New Game (Shuffle)</button>
+  <button id="callBtn">🎲 Call Me a Country!</button>
+</div>
+
+<div class="status" id="status">Mark your squares — good luck!</div>
+
+<div class="board" id="board"></div>
+
+<div class="win-banner" id="winBanner">🎉 BINGO! You know your world Thanksgivings! 🎉</div>
+
+<footer>Facts tile set: 24 countries + 1 free space · Rows, columns &amp; diagonals count</footer>
+
+<script>
+const BASE_CELLS = [
+  { flag:"🇺🇸", icon:"🦃", name:"USA", fact:"We eat turkey & watch football!" },
+  { flag:"🇯🇵", icon:"🥮", name:"Japan", fact:'Workers get a day off to say "thanks for working hard!"' },
+  { flag:"🇨🇦", icon:"🍁", name:"Canada", fact:"They celebrate in October — before us!" },
+  { flag:"🇩🇪", icon:"🥧", name:"Germany", fact:'"Harvest Festival" with pies & parades!' },
+  { flag:"🇧🇷", icon:"🍊", name:"Brazil", fact:'Say "thank you" to food on 4th Thursday!' },
+  { flag:"🇰🇷", icon:"🌕", name:"South Korea", fact:"Chuseok with mooncakes & family!" },
+  { flag:"🇱🇷", icon:"🌍", name:"Liberia", fact:"First Thanksgiving party in Africa!" },
+  { flag:"🇵🇭", icon:"🌴", name:"Philippines", fact:"Used to have a National Thanksgiving Day!" },
+  { flag:"🇮🇳", icon:"🐄", name:"India", fact:"Pongal with sweet rice & cow parades!" },
+  { flag:"🇨🇳", icon:"🥮", name:"China", fact:"Mid-Autumn Festival with mooncakes!" },
+  { flag:"🇦🇺", icon:"🏝️", name:"Norfolk Island", fact:"Tiny island in Australia has its own Thanksgiving!" },
+  { flag:"🇬🇩", icon:"🏝️", name:"Grenada", fact:"Tiny Caribbean island — Oct 25!" },
+  null, /* free space in the middle */
+  { flag:"🇳🇱", icon:"⛪", name:"Netherlands", fact:"Pilgrims spent a winter in Leiden!" },
+  { flag:"🇻🇳", icon:"🏮", name:"Vietnam", fact:"Kids carry lanterns at Trung Thu!" },
+  { flag:"🇬🇧", icon:"🎃", name:"UK", fact:"Harvest Festival at school with pies!" },
+  { flag:"🇵🇷", icon:"🌴", name:"Puerto Rico", fact:"Celebrate just like in the USA!" },
+  { flag:"🇲🇾", icon:"🍚", name:"Malaysia", fact:"Harvest Thanksgiving with food!" },
+  { flag:"🇮🇱", icon:"🏕️", name:"Israel", fact:"Sukkot — build little huts!" },
+  { flag:"🇦🇺", icon:"🦘", name:"Australia", fact:"Big Thanksgiving on Norfolk Island!" },
+  { flag:"🇲🇽", icon:"🌽", name:"Mexico", fact:'"¡Acción de Gracias!" + tamales!' },
+  { flag:"🇷🇼", icon:"💃", name:"Rwanda", fact:"Give thanks with music & dancing!" },
+  { flag:"🇧🇧", icon:"🏖️", name:"Barbados", fact:'Caribbean "Harvest Thanksgiving"!' },
+  { flag:"🇱🇨", icon:"🌺", name:"Saint Lucia", fact:'Tiny island says "thank you" in October!' },
+  { flag:"🇬🇭", icon:"🍲", name:"Ghana", fact:"Homowo with a giant pot of soup!" }
+];
+
+const CALL_LIST = BASE_CELLS.filter(c => c);
+
+let cells = [];
+let won = false;
+
+const boardEl = document.getElementById("board");
+const statusEl = document.getElementById("status");
+const winBanner = document.getElementById("winBanner");
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildBoard(shuffled) {
+  cells = [...shuffled.slice(0, 12), "FREE", ...shuffled.slice(12)];
+  boardEl.innerHTML = "";
+  cells.forEach((c, idx) => {
+    const div = document.createElement("div");
+    if (c === "FREE") {
+      div.className = "cell free marked";
+      div.dataset.index = idx;
+      div.innerHTML =
+        '<span class="stamp">✔️</span><span class="big-icon">🦃</span>' +
+        '<span class="name">⭐ FREE ⭐</span><span class="fact">You start here!</span>';
+    } else {
+      div.className = "cell";
+      div.dataset.index = idx;
+      div.innerHTML =
+        '<span class="stamp">🦃</span>' +
+        '<span class="flag">' + c.flag + '</span>' +
+        '<span class="icon">' + c.icon + '</span>' +
+        '<span class="name">' + c.name + '</span>' +
+        '<span class="fact">' + c.fact + '</span>';
+      div.addEventListener("click", () => toggle(idx, div));
+    }
+    boardEl.appendChild(div);
+  });
+  won = false;
+  winBanner.style.display = "none";
+  statusEl.textContent = "Mark your squares — good luck!";
+}
+
+function toggle(idx, el) {
+  if (won) return;
+  el.classList.toggle("marked");
+  checkWin();
+}
+
+function checkWin() {
+  const state = cells.map((_, i) => {
+    const el = boardEl.children[i];
+    return el && el.classList.contains("marked");
+  });
+  const lines = [];
+  for (let i = 0; i < 5; i++) {
+    lines.push([0,1,2,3,4].map(j => i*5 + j));           // rows
+    lines.push([0,1,2,3,4].map(j => j*5 + i));           // cols
+  }
+  lines.push([0,6,12,18,24]);                            // diagonals
+  lines.push([4,8,12,16,20]);
+
+  boardEl.querySelectorAll(".winner").forEach(el => el.classList.remove("winner"));
+
+  for (const line of lines) {
+    if (line.every(i => state[i])) {
+      if (!won) {
+        won = true;
+        winBanner.style.display = "block";
+        statusEl.textContent = "🏆 BINGO! Great job, world explorer!";
+      }
+      line.forEach(i => boardEl.children[i].classList.add("winner"));
+    }
+  }
+}
+
+/* ---------- PRINTING ----------
+   No print button needed: when the user prints via the browser
+   (Ctrl+P / Cmd+P or menu), the browser fires "beforeprint".
+   We use it to shuffle a fresh board so every printout is unique,
+   and the @media print CSS above hides buttons & fits one page. */
+
+window.addEventListener("beforeprint", () => {
+  buildBoard(shuffle(CALL_LIST));
+});
+// Safari fires matchMedia change instead of beforeprint
+if (window.matchMedia) {
+  window.matchMedia("print").addEventListener("change", (m) => {
+    if (m.matches) buildBoard(shuffle(CALL_LIST));
+  });
+}
+
+document.getElementById("resetBtn").addEventListener("click", () => buildBoard(shuffle(CALL_LIST)));
+
+document.getElementById("callBtn").addEventListener("click", () => {
+  const c = CALL_LIST[Math.floor(Math.random() * CALL_LIST.length)];
+  statusEl.textContent = "🎲 Find this one: " + c.flag + " " + c.name + "!";
+});
+
+buildBoard(shuffle(CALL_LIST));
+</script>
+</body>
+</html>
